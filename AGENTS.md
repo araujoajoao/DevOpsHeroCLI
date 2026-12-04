@@ -193,9 +193,14 @@
 - É terminantemente proibido exibir ou mencionar nomes de outros aplicativos, ferramentas de terceiros ou emuladores de terminal (como Superfile, Flocí, iTerm2, Oh My Zsh, etc.) em qualquer interface, banner ASCII, títulos de borda, rodapés, logs ou prompts da CLI ou do Mobile.
 - Aplica-se integralmente a ideia conceitual (arquitetura multi-pane modular, paleta obsidian/neon, atalhos de teclado, janelas de código com semáforos, cards de serviço e badges técnicos), porém a identidade, marca, banners e nomenclatura pertencem 100% e exclusivamente ao **DevOpsHero**.
 
-
-
-
-
-
-
+## 11. Modo Simulado (Simulados AWS & Datadog)
+- **Fonte única**: `data/simulados` (JSON bilíngue + flashcards CSV). Cada plataforma embarca uma cópia com o mesmo nome de arquivo (`aws-cloud-practitioner.json`, `datadog-fundamentals.json`, `datadog-apm.json`): CLI em `devopsherocli/exams/data/`, Expo em `devopshero-mobile/assets/data/simulados/` e SwiftUI em `devopshero-ios-swiftui/Sources/Resources/`. Nunca editar as cópias: alterar `data/simulados` e rodar `make simulados` (`scripts/sync_simulados.py`). O teste `tests/test_practice_exams.py` falha se alguma cópia divergir.
+- **Regras idênticas nas 3 plataformas** (`devopsherocli/exams`, `devopshero-mobile/src/exams`, `ExamModels.swift`):
+  - Simulado completo: todas as questões na ordem do banco. Treino rápido: 10 questões sorteadas.
+  - A questão só conta como certa quando as letras escolhidas são exatamente o gabarito; questões com duas respostas exigem as duas (`Escolha 2 alternativas`).
+  - Aprovação com 70%. Percentuais arredondados para cima a partir de .5. Só o simulado completo atualiza o melhor resultado.
+  - Feedback após cada questão: pílula `Excelente!` (verde `#00DF89`) ou `Almost there..` (coral `#FB7185`), gabarito em verde e explicação. Alternância de idioma PT/EN a qualquer momento.
+  - Resultado: percentual, `APROVADO` / `REPROVADO`, acertos por domínio com barra e `★ novo recorde`.
+- **Acesso**:
+  - CLI: `F7`, item `📝 Simulados` na sidebar ou comando `simulado`. Teclado: `↑/↓` + `Enter` ou `A-E` para escolher, `Enter`/`→` próxima, `L` idioma, `R` refazer, `Esc` sair.
+  - Mobile (Expo e SwiftUI): aba `📝 Simulados` no dock flutuante (abas inativas mostram só o ícone). O dock some durante o simulado; o botão principal lilás de 54pt segue o §7 (`VERIFICAR RESPOSTA ↵`, `PRÓXIMA QUESTÃO ➔`, `VER RESULTADO ➔`).

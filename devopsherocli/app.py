@@ -31,6 +31,7 @@ from devopsherocli.compat import (
     is_powershell,
 )
 from devopsherocli.engine.executor import CommandExecutor, EnvironmentState
+from devopsherocli.exam_screens import ExamPickerModal, ExamScreen
 from devopsherocli.models import Mission, Track, UserProgress
 from devopsherocli.tracks import (
     ALL_TRACKS,
@@ -324,6 +325,7 @@ class AppUpdateModal(ModalScreen):
 SIDEBAR_ITEMS = [
     ("nav-console-home", "view", "console_home", "⊞ Console Home"),
     ("nav-terminal-lab", "view", "terminal_lab", "⚡ Terminal Lab"),
+    ("nav-simulados", "action", "open_exams", "📝 Simulados"),
     ("nav-track-linux", "track", "linux", "🐧 Linux Shell"),
     ("nav-track-docker", "track", "docker", "🐳 Docker"),
     ("nav-track-k8s", "track", "k8s", "☸️ Kubernetes"),
@@ -438,6 +440,7 @@ class DevOpsHeroApp(App):
         Binding("f4", "solution", "Gabarito (F4)", show=True),
         Binding("f5", "reset_lab", "Reset Lab (F5)", show=True),
         Binding("f6", "check_update", "Update (F6)", show=True),
+        Binding("f7", "open_exams", "Simulados (F7)", show=True),
         Binding("ctrl+p", "command_palette", "Paleta (Ctrl+P)", show=False),
         Binding("ctrl+l", "clear_screen", "Limpar", show=False),
         Binding("ctrl+q", "quit", "Sair", show=True),
@@ -485,6 +488,7 @@ class DevOpsHeroApp(App):
                     yield Label("GENERAL", classes="sidebar-category")
                     yield Label("⊞ Console Home", id="nav-console-home", classes="sidebar-nav-item")
                     yield Label("⚡ Terminal Lab", id="nav-terminal-lab", classes="sidebar-nav-item sidebar-active")
+                    yield Label("📝 Simulados", id="nav-simulados", classes="sidebar-nav-item")
 
                     yield Label("CLOUD SERVICES · DEVOPS", classes="sidebar-category")
 
@@ -691,6 +695,7 @@ class DevOpsHeroApp(App):
                                     " [bold #fb7185][F4][/]  👁️ [bold white]Gabarito[/]    [dim #64748b]revela comando solução[/]\n"
                                     " [bold #94a3b8][F5][/]  🧹 [bold white]Reset Lab[/]   [dim #64748b]restaura o laboratório[/]\n"
                                     " [bold #9e85ff][^T][/]  🗺️ [bold white]Trilhas[/]     [dim #64748b]escolher / trocar trilha[/]\n"
+                                    " [bold #fbbf24][F7][/]  📝 [bold white]Simulados[/]   [dim #64748b]AWS e Datadog com gabarito[/]\n"
                                     " [bold #00f2fe][F2][/]  ⊞  [bold white]Console[/]     [dim #64748b]alterna Console Home[/]\n"
                                     " [bold #38bdf8][Tab][/] ⇄  [bold white]Painéis[/]     [dim #64748b]alterna foco das janelas[/]",
                                     id="box-shortcuts-list",
@@ -701,7 +706,7 @@ class DevOpsHeroApp(App):
 
                 # Footer
                 with Horizontal(id="footer-bar"):
-                    yield Label("[bold #9e85ff]Ctrl+T[/] Trilhas  │  [bold #fbbf24]Tab[/] Painéis  │  [bold #00f2fe]F2[/] Console Home  │  [bold #fbbf24]F3[/] Dica  │  [bold #fb7185]F4[/] Solução  │  [bold #94a3b8]F5[/] Reset  │  [bold #64748b]Ctrl+Q[/] Sair")
+                    yield Label("[bold #9e85ff]Ctrl+T[/] Trilhas  │  [bold #fbbf24]F7[/] Simulados  │  [bold #fbbf24]Tab[/] Painéis  │  [bold #00f2fe]F2[/] Console Home  │  [bold #fbbf24]F3[/] Dica  │  [bold #fb7185]F4[/] Solução  │  [bold #94a3b8]F5[/] Reset  │  [bold #64748b]Ctrl+Q[/] Sair")
 
     def on_mount(self) -> None:
         try:
@@ -1149,6 +1154,7 @@ class DevOpsHeroApp(App):
                 "  [bold cyan]dica[/]          - Revela a dica da missão atual (F3)\n"
                 "  [bold cyan]solucao[/]       - Revela o comando gabarito da missão (F4 - zera streak)\n"
                 "  [bold cyan]trilhas[/]       - Escolhe ou troca de trilha (Ctrl+T)\n"
+                "  [bold cyan]simulado[/]      - Abre os simulados AWS e Datadog (F7)\n"
                 "  [bold cyan]reset[/]         - Restaura o ambiente da missão atual para o estado inicial\n"
                 "  [bold cyan]clear[/]         - Limpa a tela do terminal (Ctrl+L)\n"
                 "  [bold cyan]stats[/]         - Mostra seu perfil, XP e conquistas\n"
@@ -1169,6 +1175,11 @@ class DevOpsHeroApp(App):
         elif lower_cmd in ["trilhas", "tracks"]:
             self.last_command_success = True
             self.action_open_tracks()
+            self.update_prompt()
+            return
+        elif lower_cmd in ["simulado", "simulados", "exam", "exams"]:
+            self.last_command_success = True
+            self.action_open_exams()
             self.update_prompt()
             return
         elif lower_cmd == "reset":
@@ -1354,6 +1365,8 @@ class DevOpsHeroApp(App):
                 self.switch_view(target_val)
             elif item_type == "track":
                 self.select_track_by_id(target_val)
+            elif item_type == "action":
+                getattr(self, f"action_{target_val}")()
 
     def activate_sidebar_item(self, target_id: str) -> None:
         for idx, (item_id, item_type, target_val, label) in enumerate(SIDEBAR_ITEMS):
@@ -1363,6 +1376,8 @@ class DevOpsHeroApp(App):
                     self.switch_view(target_val)
                 elif item_type == "track":
                     self.select_track_by_id(target_val)
+                elif item_type == "action":
+                    getattr(self, f"action_{target_val}")()
                 return
 
     # Actions & Buttons
@@ -1371,6 +1386,23 @@ class DevOpsHeroApp(App):
             self.switch_view("terminal_lab")
         else:
             self.switch_view("console_home")
+
+    def action_open_exams(self) -> None:
+        """Open the simulado picker (F7, sidebar or the `simulado` command)."""
+        if isinstance(self.screen, (ExamPickerModal, ExamScreen)):
+            return
+        self.push_screen(ExamPickerModal(self.progress), self._on_exam_picked)
+
+    def _on_exam_picked(self, result) -> None:
+        if result:
+            exam_id, full = result
+            self.push_screen(ExamScreen(self.progress, exam_id, full), self._on_exam_closed)
+
+    def _on_exam_closed(self, _result=None) -> None:
+        try:
+            self.query_one("#term-input", Input).focus()
+        except Exception:
+            pass
 
     def action_open_tracks(self) -> None:
         """Open the "Por onde começar" track picker."""

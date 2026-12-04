@@ -31,6 +31,11 @@
 		FB3F923BB84D7AB611457058 /* DataModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2308500691BF59247FA60DFA /* DataModels.swift */; };
 		FD47FC77120077621C732863 /* DevOpsLabActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8E97131CC082F3FF2E86EA /* DevOpsLabActivityWidget.swift */; };
 		FD975DF03C6D2D75F1A94BB1 /* DevOpsHeroApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F132812047CD8DCE4EF424E1 /* DevOpsHeroApp.swift */; };
+		550B95527259A96C0E913733 /* ExamModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E502110B82A86D35D300F373 /* ExamModels.swift */; };
+		74F538ABB2465B1CDAEDB78F /* ExamsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D53F4B6102BD41179F7788B0 /* ExamsView.swift */; };
+		B629A24ABE9B11C35A9AAEC8 /* aws-cloud-practitioner.json in Resources */ = {isa = PBXBuildFile; fileRef = 00C2A07BDD17228A7BEB0FC8 /* aws-cloud-practitioner.json */; };
+		D0808FE4C6E9FB482EA5DB9C /* datadog-fundamentals.json in Resources */ = {isa = PBXBuildFile; fileRef = 35229D960D9E258C956588D5 /* datadog-fundamentals.json */; };
+		350E4894451C904E0FDEAACC /* datadog-apm.json in Resources */ = {isa = PBXBuildFile; fileRef = BCBCF2E4D316EA030B1B6C69 /* datadog-apm.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +64,11 @@
 		F132812047CD8DCE4EF424E1 /* DevOpsHeroApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DevOpsHeroApp.swift; path = Sources/DevOpsHeroApp.swift; sourceTree = SOURCE_ROOT; };
 		F924629163452F998A9AEBB1 /* EmailJSService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EmailJSService.swift; path = Sources/Services/EmailJSService.swift; sourceTree = SOURCE_ROOT; };
 		FED1D0843D3077E590582EE3 /* AppUpdateModalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppUpdateModalView.swift; path = Sources/Views/Components/AppUpdateModalView.swift; sourceTree = SOURCE_ROOT; };
+		E502110B82A86D35D300F373 /* ExamModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExamModels.swift; path = Sources/Models/ExamModels.swift; sourceTree = SOURCE_ROOT; };
+		D53F4B6102BD41179F7788B0 /* ExamsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExamsView.swift; path = Sources/Views/ExamsView.swift; sourceTree = SOURCE_ROOT; };
+		00C2A07BDD17228A7BEB0FC8 /* aws-cloud-practitioner.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = aws-cloud-practitioner.json; path = Sources/Resources/aws-cloud-practitioner.json; sourceTree = SOURCE_ROOT; };
+		35229D960D9E258C956588D5 /* datadog-fundamentals.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = datadog-fundamentals.json; path = Sources/Resources/datadog-fundamentals.json; sourceTree = SOURCE_ROOT; };
+		BCBCF2E4D316EA030B1B6C69 /* datadog-apm.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = datadog-apm.json; path = Sources/Resources/datadog-apm.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -114,6 +124,11 @@
 				C04F0A0733FA4B9659F78E90 /* TrackIconView.swift */,
 				0B10823ABE1E570CA8DD7818 /* DevOpsDynamicIslandWidgetView.swift */,
 				6E8E97131CC082F3FF2E86EA /* DevOpsLabActivityWidget.swift */,
+				E502110B82A86D35D300F373 /* ExamModels.swift */,
+				D53F4B6102BD41179F7788B0 /* ExamsView.swift */,
+				00C2A07BDD17228A7BEB0FC8 /* aws-cloud-practitioner.json */,
+				35229D960D9E258C956588D5 /* datadog-fundamentals.json */,
+				BCBCF2E4D316EA030B1B6C69 /* datadog-apm.json */,
 				DCA019CC4E89F25CADEF0745 /* Assets.xcassets */,
 			);
 			name = Sources;
@@ -178,6 +193,9 @@
 			files = (
 				C4708FA8F57001D9608D6A9A /* missions.json in Resources */,
 				C0923DC852C421F9CA32FA8A /* Assets.xcassets in Resources */,
+				B629A24ABE9B11C35A9AAEC8 /* aws-cloud-practitioner.json in Resources */,
+				D0808FE4C6E9FB482EA5DB9C /* datadog-fundamentals.json in Resources */,
+				350E4894451C904E0FDEAACC /* datadog-apm.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -189,6 +207,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				FD975DF03C6D2D75F1A94BB1 /* DevOpsHeroApp.swift in Sources */,
+				550B95527259A96C0E913733 /* ExamModels.swift in Sources */,
+				74F538ABB2465B1CDAEDB78F /* ExamsView.swift in Sources */,
 				FB3F923BB84D7AB611457058 /* DataModels.swift in Sources */,
 				309BBB2A8ADCEB1038F82B7E /* Theme.swift in Sources */,
 				90B3AC2DD2ECB9378F02DD25 /* DevOpsHeroViewModel.swift in Sources */,

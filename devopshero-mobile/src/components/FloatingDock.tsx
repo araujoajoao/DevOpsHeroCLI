@@ -38,6 +38,14 @@ const TABS: {
     glowColor: 'rgba(0, 223, 137, 0.55)',
   },
   {
+    id: 'exams',
+    label: 'Simulados',
+    icon: '📝',
+    color: '#FBBF24',
+    bgActive: 'rgba(251, 191, 36, 0.22)',
+    glowColor: 'rgba(251, 191, 36, 0.50)',
+  },
+  {
     id: 'profile',
     label: 'Perfil',
     icon: '👤',
@@ -212,6 +220,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                     onPress={() => handleTabPress(tab.id)}
                     activeOpacity={0.85}
                     accessibilityRole="tab"
+                    accessibilityLabel={tab.label}
                     accessibilityState={{ selected: true }}
                   >
                   {/* Active Liquid Lens Specular Highlight */}
@@ -243,17 +252,11 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
                 activeOpacity={0.7}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="tab"
+                accessibilityLabel={tab.label}
                 accessibilityState={{ selected: false }}
               >
+                {/* Icon only while inactive: four tabs fit the 380pt dock (same as FloatingDockView.swift) */}
                 <Text style={styles.inactiveIcon}>{tab.icon}</Text>
-                <Text
-                  style={[
-                    styles.inactiveLabel,
-                    { color: isDark ? '#C7D2FE' : '#475569' },
-                  ]}
-                >
-                  {tab.label}
-                </Text>
               </TouchableOpacity>
             );
           })}

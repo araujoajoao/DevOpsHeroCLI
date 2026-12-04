@@ -1,4 +1,4 @@
-.PHONY: all run repl test install docker clean help r s l v d app dmg macos deb install-linux ico icons mobile mobile-ios swift xcode
+.PHONY: all run repl test install docker clean help r s l v d app dmg macos deb install-linux ico icons simulados mobile mobile-ios swift xcode
 
 all: run
 
@@ -14,6 +14,7 @@ help:
 	@echo "  make v             - Executa validação de todas as missões (./dh v)"
 	@echo "  make d             - Diagnóstico de SO e compatibilidade (./dh d)"
 	@echo "  make icons         - Gera todos os ícones (desktop, iOS, Android) de assets/icon-artwork.png"
+	@echo "  make simulados     - Copia data/simulados para a CLI, o app Expo e o app SwiftUI"
 	@echo "  make dmg (ou app)  - Gera instalador macOS (dist/DevOpsHero.dmg)"
 	@echo "  make deb           - Gera instalador Debian/Ubuntu (.deb) em dist/"
 	@echo "  make install-linux - Instala atalho oficial no menu e PATH no Linux"
@@ -61,6 +62,9 @@ test:
 
 icons:
 	./scripts/build_icons.sh
+
+simulados:
+	python3 scripts/sync_simulados.py
 
 app dmg macos:
 	./scripts/build_macos_app.sh

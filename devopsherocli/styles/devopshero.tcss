@@ -1121,6 +1121,165 @@ TracksModal {
     margin-bottom: 1;
 }
 
+/* Simulados: picker (ExamPickerModal) and question screen (ExamScreen) */
+ExamPickerModal {
+    align: center middle;
+    background: rgba(15, 17, 26, 0.88);
+}
+
+#exams-dialog {
+    width: 82%;
+    height: auto;
+    max-height: 90%;
+    background: #0f111a;
+    border: round #9e85ff;
+    padding: 1 2;
+    layout: vertical;
+}
+
+#exams-list {
+    height: auto;
+    max-height: 16;
+    margin-bottom: 1;
+    background: #0f111a;
+    border: none;
+    padding: 0;
+}
+
+#exams-list > .option-list--option-highlighted,
+#exams-list:focus > .option-list--option-highlighted {
+    background: #2b1f4a;
+    color: #ffffff;
+}
+
+#exams-modal-help {
+    color: #94a3b8;
+    width: 100%;
+}
+
+ExamScreen {
+    background: #0d0b1a;
+}
+
+#exam-root {
+    height: 1fr;
+    padding: 1 2;
+}
+
+#exam-header {
+    height: 1;
+    margin-bottom: 1;
+}
+
+.exam-spacer {
+    width: 1fr;
+}
+
+.exam-pill {
+    width: auto;
+    padding: 0 1;
+    margin-left: 1;
+    background: #1f1838;
+    color: #9e85ff;
+    text-style: bold;
+}
+
+#exam-progress-row {
+    height: 1;
+    margin-bottom: 1;
+}
+
+#exam-counter {
+    width: auto;
+    color: #94a3b8;
+    margin-right: 2;
+}
+
+#exam-progress {
+    width: 1fr;
+}
+
+#exam-progress Bar {
+    width: 1fr;
+}
+
+#exam-progress Bar > .bar--bar,
+#exam-progress Bar > .bar--complete {
+    color: #9e85ff;
+    background: #272e4f;
+}
+
+#exam-score {
+    width: auto;
+    margin-left: 2;
+}
+
+#exam-body, #exam-result {
+    height: 1fr;
+    background: #141028;
+    border: round #2f2352;
+    padding: 1 2;
+}
+
+#exam-domain {
+    width: 100%;
+    margin-bottom: 1;
+}
+
+#exam-question {
+    width: 100%;
+    height: auto;
+    margin-bottom: 1;
+}
+
+#exam-need {
+    margin-bottom: 1;
+}
+
+#exam-options {
+    height: auto;
+    background: #141028;
+    border: none;
+    padding: 0;
+}
+
+#exam-options > .option-list--option {
+    padding: 0 0 1 0;
+}
+
+#exam-options > .option-list--option-highlighted,
+#exam-options:focus > .option-list--option-highlighted {
+    background: #2b1f4a;
+}
+
+#exam-feedback {
+    width: 100%;
+    height: auto;
+    margin-top: 1;
+    padding: 1 2;
+    background: #1a1530;
+    border: round #2f2352;
+}
+
+#exam-feedback.exam-feedback-right {
+    border: round #00df89;
+}
+
+#exam-feedback.exam-feedback-wrong {
+    border: round #fb7185;
+}
+
+#exam-result-body {
+    width: 100%;
+    height: auto;
+}
+
+#exam-help {
+    height: 1;
+    margin-top: 1;
+    color: #94a3b8;
+}
+
 /* App Update Modal */
 AppUpdateModal {
     align: center middle;

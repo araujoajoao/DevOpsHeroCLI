@@ -27,6 +27,8 @@ public struct ContentView: View {
                         HomeView(viewModel: viewModel)
                     case .tracks:
                         TracksView(viewModel: viewModel)
+                    case .exams:
+                        ExamsView(viewModel: viewModel)
                     case .practice:
                         PracticeView(viewModel: viewModel)
                     case .profile:
@@ -39,7 +41,7 @@ public struct ContentView: View {
                 .safeAreaInset(edge: .bottom) {
                     // Floating Dock Navigation (Hidden during practice to maximize terminal space)
                     // Floats comfortably above the physical iPhone Home Indicator
-                    if viewModel.activeTab != .practice {
+                    if viewModel.activeTab != .practice && !(viewModel.activeTab == .exams && viewModel.examRunActive) {
                         FloatingDockView(viewModel: viewModel)
                             .padding(.bottom, 6)
                             .transition(.move(edge: .bottom).combined(with: .opacity))

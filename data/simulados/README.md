@@ -10,6 +10,10 @@ Bancos de questões de múltipla escolha para estudar os temas de certificaçõe
 
 > **Autoria:** material original de estudo, escrito pelo autor deste repositório a partir da documentação pública da AWS e da Datadog. Não é prova oficial, não reproduz questões dos exames de certificação e não tem afiliação com a Amazon Web Services, Inc. nem com a Datadog, Inc. "AWS" e "Datadog" são marcas registradas dos respectivos donos. A fonte publicada destes dados é o repositório [araujoajoao/studylab](https://github.com/araujoajoao/studylab).
 
+## Nos apps
+
+Os três apps têm um modo simulado com estas questões: a CLI (`F7` ou o comando `simulado`), o app Expo e o app SwiftUI (aba **Simulados**). Cada app embarca uma cópia destes arquivos. Depois de editar algum JSON daqui, rode `make simulados` para atualizar as cópias; o teste de integridade falha enquanto elas estiverem diferentes.
+
 ## Formato JSON
 
 Cada arquivo é uma lista de questões com estes campos:
@@ -46,4 +50,4 @@ Os arquivos `*-flashcards.csv` têm as colunas `Front`, `Back` e `Tags`, com uma
 
 ## Integridade
 
-O teste [`tests/test_practice_exams.py`](../../tests/test_practice_exams.py) confere o esquema, os ids, o gabarito (inclusive nas questões com duas respostas) e as duplicatas, e verifica se o JSON e o CSV têm o mesmo número de questões.
+O teste [`tests/test_practice_exams.py`](../../tests/test_practice_exams.py) confere o esquema, os ids, o gabarito (inclusive nas questões com duas respostas) e as duplicatas. Ele também verifica se o JSON e o CSV têm o mesmo número de questões e se as cópias dos apps estão iguais a estes arquivos.

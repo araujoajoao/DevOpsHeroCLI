@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
 import unittest
 from pathlib import Path
@@ -64,6 +65,21 @@ class TestPracticeExams(unittest.TestCase):
                 self.assertEqual(rows[0], ["Front", "Back", "Tags"])
                 self.assertEqual(len(rows) - 1, count)
                 self.assertTrue(all(len(r) == 3 for r in rows))
+
+    def test_platform_copies_match_source(self):
+        """Each app bundles data/simulados; run `make simulados` after editing it."""
+        root = DATA.parent.parent
+        spec = importlib.util.spec_from_file_location("sync_simulados", root / "scripts" / "sync_simulados.py")
+        sync = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sync)
+        self.assertEqual(set(sync.EXAMS.values()), {f"{name}.json" for name in EXAMS})
+        for target in sync.TARGETS:
+            for exam_id in sync.EXAMS:
+                with self.subTest(copy=str((target / exam_id).relative_to(root))):
+                    copy = target / f"{exam_id}.json"
+                    self.assertTrue(copy.exists(), "missing: run make simulados")
+                    self.assertEqual(copy.read_text(encoding="utf-8"), sync.bundled(exam_id),
+                                     "out of date: run make simulados")
 
 
 if __name__ == "__main__":

@@ -249,11 +249,13 @@ The Android and iOS apps (same 80 missions) are being prepared for the stores.
 | Key | Action |
 |---|---|
 | `F1` | Help and command summary |
-| `F2` | Open the track and mission picker |
+| `F2` | Switch between Console Home and Terminal Lab |
+| `Ctrl + T` | Open the track picker ("Where to start") |
 | `F3` | Show or hide the current mission's hint |
 | `F4` | Reveal the solution (resets the streak) |
 | `F5` | Reset the lab to the mission's initial state |
 | `F6` | Check for and apply updates |
+| `F7` | Practice exams (AWS Cloud Practitioner, Datadog) |
 | `Ctrl + L` | Clear the terminal log |
 | `Ctrl + Q` | Quit safely |
 
@@ -525,11 +527,13 @@ Os apps Android e iOS (com as mesmas 80 missões) estão sendo preparados para a
 | Tecla | Ação |
 |---|---|
 | `F1` | Ajuda e resumo dos comandos |
-| `F2` | Abre o seletor de trilhas e missões |
+| `F2` | Alterna entre o Console Home e o Terminal Lab |
+| `Ctrl + T` | Abre o seletor de trilhas ("Por onde começar") |
 | `F3` | Mostra ou oculta a dica da missão atual |
 | `F4` | Revela o gabarito (zera o streak) |
 | `F5` | Restaura o laboratório para o estado inicial da missão |
 | `F6` | Verifica e aplica atualizações |
+| `F7` | Simulados (AWS Cloud Practitioner, Datadog) |
 | `Ctrl + L` | Limpa o log do terminal |
 | `Ctrl + Q` | Encerra com segurança |
 

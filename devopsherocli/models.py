@@ -5,7 +5,7 @@ import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 
 @dataclass
@@ -100,6 +100,7 @@ class UserProgress:
         self.current_track_id: str = "linux"
         self.current_mission_id: str = "linux-01"
         self.command_history: List[str] = []
+        self.exam_best: Dict[str, int] = {}   # simulado id -> best score (%) in a full run
         self.load()
 
     def get_level_info(self) -> Tuple[int, str, str, int, int]:
@@ -247,6 +248,7 @@ class UserProgress:
                 "current_track_id": str(self.current_track_id),
                 "current_mission_id": str(self.current_mission_id),
                 "command_history": [str(c) for c in self.command_history[-100:]],
+                "exam_best": {str(k): int(v) for k, v in self.exam_best.items()},
             }
             parent = self.storage_path.parent
             parent.mkdir(parents=True, exist_ok=True)
@@ -284,6 +286,11 @@ class UserProgress:
             raw_hist = data.get("command_history", [])
             if isinstance(raw_hist, list):
                 self.command_history = [str(c) for c in raw_hist if isinstance(c, str)]
+            raw_best = data.get("exam_best", {})
+            if isinstance(raw_best, dict):
+                self.exam_best = {
+                    str(k): max(0, min(100, int(v))) for k, v in raw_best.items() if isinstance(v, (int, float))
+                }
         except (OSError, json.JSONDecodeError, TypeError, ValueError):
             pass
 
@@ -295,4 +302,5 @@ class UserProgress:
         self.current_track_id = "linux"
         self.current_mission_id = "linux-01"
         self.command_history.clear()
+        self.exam_best.clear()
         self.save()

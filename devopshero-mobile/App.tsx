@@ -24,6 +24,7 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { TracksScreen } from './src/screens/TracksScreen';
 import { PracticeScreen } from './src/screens/PracticeScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
+import { ExamsScreen } from './src/screens/ExamsScreen';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { FloatingDock } from './src/components/FloatingDock';
 import { AppUpdateModal } from './src/components/AppUpdateModal';
@@ -59,6 +60,9 @@ export default function App() {
   const [isUpdateModalVisible, setIsUpdateModalVisible] = useState(false);
   const [hasUpdate, setHasUpdate] = useState(false);
   const [targetVersion, setTargetVersion] = useState('0.21.0');
+  const [examBest, setExamBest] = useState<Record<string, number>>({});
+  const [examRunActive, setExamRunActive] = useState(false);
+  const hideDock = activeTab === 'practice' || (activeTab === 'exams' && examRunActive);
 
   // Apple iOS 27 Fluid Tab Transition Physics (Spring & Scale Shift)
   const tabTransitionOpacity = useRef(new Animated.Value(1)).current;
@@ -91,13 +95,13 @@ export default function App() {
         useNativeDriver: true,
       }),
       Animated.spring(dockAnim, {
-        toValue: activeTab === 'practice' ? 0 : 1,
+        toValue: hideDock ? 0 : 1,
         tension: 180,
         friction: 12,
         useNativeDriver: true,
       }),
     ]).start();
-  }, [activeTab]);
+  }, [activeTab, hideDock]);
 
   useEffect(() => {
     const checkRemoteUpdate = async () => {
@@ -362,6 +366,17 @@ export default function App() {
                 />
               )}
 
+              {activeTab === 'exams' && (
+                <ExamsScreen
+                  theme={theme}
+                  onToggleTheme={handleToggleTheme}
+                  onBackToHome={() => setActiveTab('home')}
+                  bestScores={examBest}
+                  onSaveBest={(examId, pct) => setExamBest(prev => ({ ...prev, [examId]: pct }))}
+                  onRunActiveChange={setExamRunActive}
+                />
+              )}
+
               {activeTab === 'profile' && (
                 <ProfileScreen
                   theme={theme}
@@ -382,7 +397,7 @@ export default function App() {
 
             {/* Floating Dock Navigation (Glides smoothly off-screen when Practice screen is active) */}
             <Animated.View
-              pointerEvents={activeTab === 'practice' ? 'none' : 'auto'}
+              pointerEvents={hideDock ? 'none' : 'auto'}
               style={{
                 position: 'absolute',
                 left: 0,

@@ -75,6 +75,9 @@ public class DevOpsHeroViewModel: ObservableObject {
     @Published public var showUpdateModal: Bool = false
     @Published public var hasUpdateAvailable: Bool = false
     @Published public var targetVersion: String = "0.21.0"
+    /// Simulados: best score (%) of a full run per simulado id, and whether a run is on screen (hides the dock).
+    @Published public var examBestScores: [String: Int] = [:]
+    @Published public var examRunActive: Bool = false
 
     private var accumulatedSeconds: Int = 0
     private var startTime: Date = Date()

@@ -66,6 +66,9 @@ devopsherocli = "devopsherocli.cli:main"
 [tool.setuptools.packages.find]
 include = ["devopsherocli*"]
 
+[tool.setuptools.package-data]
+devopsherocli = ["styles/*.tcss", "exams/data/*.json"]
+
 [tool.ruff]
 line-length = 120
 target-version = "py39"

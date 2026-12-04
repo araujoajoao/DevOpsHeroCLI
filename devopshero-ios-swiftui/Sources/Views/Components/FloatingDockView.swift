@@ -19,7 +19,7 @@ public struct FloatingDockView: View {
         self.viewModel = viewModel
     }
 
-    private let visibleTabs: [TabType] = [.home, .tracks, .profile]
+    private let visibleTabs: [TabType] = [.home, .tracks, .exams, .profile]
 
     public var body: some View {
         let isDark = viewModel.themeMode == .dark
@@ -71,6 +71,8 @@ public struct FloatingDockView: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
+                .accessibilityLabel(tab.label)
+                .accessibilityAddTraits(isActive ? .isSelected : [])
             }
         }
         .padding(.horizontal, 14)
@@ -96,6 +98,7 @@ public struct FloatingDockView: View {
         switch tab {
         case .home: return Color(red: 0.62, green: 0.52, blue: 1.0) // Lilac #9E85FF
         case .tracks: return Color(red: 0.0, green: 0.88, blue: 0.54) // Mint #00DF89
+        case .exams: return ThemeColors.amber // Amber #FBBF24
         case .practice: return Color(red: 0.0, green: 1.0, blue: 0.53) // Neon Green #00ff87
         case .profile: return Color(red: 0.0, green: 0.95, blue: 1.0) // Azure Cyan #00f2fe
         }

@@ -57,5 +57,5 @@ export interface MobileDataset {
   tracks: Track[];
 }
 
-export type TabType = 'home' | 'tracks' | 'practice' | 'profile';
+export type TabType = 'home' | 'tracks' | 'exams' | 'practice' | 'profile';
 

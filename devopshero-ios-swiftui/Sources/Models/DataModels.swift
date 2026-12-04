@@ -164,6 +164,7 @@ public struct AwardResult: Identifiable {
 public enum TabType: String, CaseIterable, Identifiable {
     case home
     case tracks
+    case exams
     case practice
     case profile
 
@@ -173,6 +174,7 @@ public enum TabType: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "Início"
         case .tracks: return "Trilhas"
+        case .exams: return "Simulados"
         case .practice: return "Prática"
         case .profile: return "Perfil"
         }
@@ -182,6 +184,7 @@ public enum TabType: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "🏠"
         case .tracks: return "📚"
+        case .exams: return "📝"
         case .practice: return "⚡"
         case .profile: return "👤"
         }
