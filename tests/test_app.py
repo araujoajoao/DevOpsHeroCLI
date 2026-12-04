@@ -4,6 +4,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from devopsherocli.app import DevOpsHeroApp
 from devopsherocli.models import UserProgress
@@ -270,7 +271,10 @@ class TestStartPicker(unittest.IsolatedAsyncioTestCase):
             await pilot.pause(3.0)
             self.assertEqual(app.current_mission.id, "docker-01")
 
-    async def test_briefing_follows_numbered_layout_and_prompt_is_line_5(self):
+    # GitHub runners ship pwsh and set POWERSHELL_DISTRIBUTION_CHANNEL; the layout check
+    # must not depend on the host shell (the PowerShell notice has its own test).
+    @mock.patch("devopsherocli.app.is_powershell", return_value=False)
+    async def test_briefing_follows_numbered_layout_and_prompt_is_line_5(self, _ps):
         app = DevOpsHeroApp()
         app.progress = UserProgress(storage_path=self.storage_file)
         app.show_start_picker = False
