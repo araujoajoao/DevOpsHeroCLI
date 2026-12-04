@@ -257,6 +257,17 @@ class TestMissionsValidation(unittest.TestCase):
         self.assertIsNotNone(nxt)
         self.assertEqual(nxt, ("linux", "linux-02"))
 
+    def test_progress_is_sequential_and_skips_completed(self):
+        done = {"linux-01", "linux-02", "linux-03"}
+        self.assertEqual(get_next_mission("linux", "linux-01", completed_missions=done), ("linux", "linux-04"))
+        # a gap earlier in the track is filled before moving on
+        done = {f"linux-{i:02d}" for i in range(1, 11)} - {"linux-02"}
+        self.assertEqual(get_next_mission("linux", "linux-10", completed_missions=done), ("linux", "linux-02"))
+        # whole track done: first mission of the next track
+        done = {f"linux-{i:02d}" for i in range(1, 11)}
+        nxt = get_next_mission("linux", "linux-10", completed_missions=done)
+        self.assertEqual(nxt[1], ALL_TRACKS[1].missions[0].id)
+
 
 class TestAntiCheatScoring(unittest.TestCase):
 

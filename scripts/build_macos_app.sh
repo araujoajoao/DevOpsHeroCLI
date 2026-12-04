@@ -28,7 +28,7 @@ if [ -z "$APP_VERSION" ]; then
     exit 1
 fi
 
-# 2. Gerar/Atualizar ícones oficiais via pipeline Apple Swift
+# 2. Gerar/Atualizar ícones oficiais a partir do logo oficial (scripts/build_icons.sh)
 "$DIR/scripts/build_icons.sh"
 
 # 3. Montar a estrutura de diretórios do DevOpsHero.app
@@ -146,12 +146,23 @@ ln -s /Applications "$DMG_STAGING/Applications"
 # Remove DMG anterior se existir
 rm -f "$DMG_OUTPUT"
 
-# Gera o arquivo .dmg comprimido com hdiutil
+# Gera o .dmg: primeiro gravável para aplicar o ícone do volume, depois comprimido.
+# (hdiutil create -srcfolder não preserva a flag de ícone personalizado da raiz do volume)
+RW_DMG="$TEMP_DIR/DevOpsHero-rw.dmg"
 hdiutil create -volname "DevOpsHero" \
                -srcfolder "$DMG_STAGING" \
                -ov \
-               -format UDZO \
-               "$DMG_OUTPUT" >/dev/null
+               -format UDRW \
+               "$RW_DMG" >/dev/null
+if command -v SetFile >/dev/null 2>&1; then
+    MOUNT_DIR="$TEMP_DIR/dmg_mount"
+    mkdir -p "$MOUNT_DIR"
+    if hdiutil attach "$RW_DMG" -nobrowse -noautoopen -mountpoint "$MOUNT_DIR" >/dev/null; then
+        SetFile -a C "$MOUNT_DIR" 2>/dev/null || true
+        hdiutil detach "$MOUNT_DIR" -quiet || hdiutil detach "$MOUNT_DIR" -force -quiet || true
+    fi
+fi
+hdiutil convert "$RW_DMG" -format UDZO -ov -o "$DMG_OUTPUT" >/dev/null
 
 # Copia também para a raiz do repositório como opção principal
 cp "$DMG_OUTPUT" "$DIR/DevOpsHero.dmg"

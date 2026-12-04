@@ -16,6 +16,8 @@
   - **CLI**: `devopsherocli` (Textual TUI / Python).
   - **Mobile**: `devopshero-mobile` (React Native Expo) e `devopshero-ios-swiftui` (Swift / Xcode).
 
+- **Ícone Universal**: O ícone do app é único em todas as plataformas e é o mesmo logo do README no GitHub (capelo + laptop + ∞ sobre placa slate-navy). A fonte é `assets/icon-artwork.png`; nunca editar os ícones derivados à mão. Rodar `make icons` (`scripts/render_app_icon.py` + `scripts/build_icons.sh`) para gerar desktop (`.icns`, `.ico`, `icon.svg`), iOS (`AppIcon-1024.png`) e Expo/Android (`icon.png`, adaptive icon, splash, emblema e favicon).
+
 ## 3. Comportamento do Botão de Atualização (Update)
 - O botão/pílula de atualização (`UPDATE`) deve ser **oculto por padrão** e exibido **exclusivamente quando houver uma nova versão ou alteração disponível** em relação ao repositório remoto.
 
@@ -171,7 +173,12 @@
   - **Tri-Panel Tray Inferior (Bandeja Tripla Modular)**: Três painéis lado a lado com `border: round #2f2352`:
     - **Painel 1: `[ Processes ]`**: Monitor de Speed Score (Anti-Cola), barra de progresso visual de XP em gradiente e regras de pontuação.
     - **Painel 2: `[ Metadata ]`**: Metadados detalhados do arquivo/missão (`FileName`, `FileSize`, `FileModifyDate`, `Track`, `Difficulty`) e contextualização do cenário.
-    - **Painel 3: `[ Clipboard ]`**: Cheat-sheet elegante de atalhos globais (`[F3] Dica`, `[F4] Gabarito`, `[F5] Reset`, `[F2] Trilhas`, `[Tab] Painéis`) e caixas dinâmicas de exibição de dicas progressivas e gabarito.
+    - **Painel 3: `[ Clipboard ]`**: Cheat-sheet elegante de atalhos globais (`[F3] Dica`, `[F4] Gabarito`, `[F5] Reset`, `[Ctrl+T] Trilhas`, `[F2] Console Home`, `[Tab] Painéis`) e caixas dinâmicas de exibição de dicas progressivas e gabarito.
+  - **Seletor Inicial de Trilhas ("Por onde começar")**:
+    - Abre automaticamente ao iniciar a TUI e a qualquer momento via `Ctrl+T` ou comando `trilhas`.
+    - Lista numerada de trilhas com status (`▶ começar`, `▶ continuar X/Y`, `✓ concluída`, `🔒 requer N XP`) e a próxima missão; `↑/↓` + `Enter`, atalhos numéricos e `Esc` para fechar. A trilha atual vem pré-selecionada (um `Enter` retoma a prática).
+    - Trilhas bloqueadas por XP não podem ser abertas por nenhum caminho (seletor, sidebar, pílulas ou cards) e exibem aviso.
+    - Toda troca de missão limpa o terminal e reimprime apenas as linhas 1-4; a posição `X/Y` fica no badge da barra de abas e as dicas de uso (`Enter`, `F3`, `F4`, `Ctrl+T`) no placeholder do prompt da linha 5.
   - **Regra de Não-Truncamento e Alinhamento**:
     - Jamais truncar ou quebrar palavras no meio de termos ou descrições em nenhuma janela da TUI.
     - Manter alinhamento horizontal e vertical preciso em todos os painéis e botões de ação.

@@ -1,7 +1,6 @@
 """Tracks catalog registry for DevOpsHeroCLI."""
 from __future__ import annotations
 
-import random
 from typing import Dict, List, Optional, Set, Tuple
 
 from devopsherocli.models import Mission, Track
@@ -28,6 +27,14 @@ ALL_TRACKS: List[Track] = [
 TRACKS_MAP: Dict[str, Track] = {t.id: t for t in ALL_TRACKS}
 
 
+def first_uncompleted_mission(track: Track, completed: Set[str]) -> Optional[Mission]:
+    """Where a track resumes: its first mission not yet completed (or the first one)."""
+    for m in track.missions:
+        if m.id not in completed:
+            return m
+    return track.missions[0] if track.missions else None
+
+
 def get_mission(track_id: str, mission_id: str) -> Optional[Mission]:
     track = TRACKS_MAP.get(track_id)
     if not track:
@@ -42,36 +49,30 @@ def get_next_mission(
     current_track_id: str,
     current_mission_id: str,
     completed_missions: Optional[Set[str]] = None,
-    shuffle: bool = False,
 ) -> Optional[Tuple[str, str]]:
+    """Next mission in order: 1 -> 2 -> 3, matching the X/Y counter and the locks.
+
+    With ``completed_missions``, missions already done are skipped (first the ones
+    after the current mission, then any earlier gap). When the track has nothing
+    left, continue at the first mission of the next track.
+    """
     track = TRACKS_MAP.get(current_track_id)
     if not track:
         return None
 
-    if shuffle:
-        completed = completed_missions or set()
-        uncompleted = [m for m in track.missions if m.id not in completed and m.id != current_mission_id]
-        if uncompleted:
-            chosen = random.choice(uncompleted)
-            return current_track_id, chosen.id
-    else:
-        # Try next mission in same track sequentially
-        for i, m in enumerate(track.missions):
-            if m.id == current_mission_id:
-                if i + 1 < len(track.missions):
-                    return current_track_id, track.missions[i + 1].id
-                break
+    completed = completed_missions or set()
+    ids = [m.id for m in track.missions]
+    start = ids.index(current_mission_id) + 1 if current_mission_id in ids else 0
+    for m in track.missions[start:] + track.missions[:start]:
+        if m.id != current_mission_id and m.id not in completed:
+            return current_track_id, m.id
 
-    # If completed all missions in this track, jump to first mission of next track
     track_keys = [t.id for t in ALL_TRACKS]
     if current_track_id in track_keys:
         curr_idx = track_keys.index(current_track_id)
         if curr_idx + 1 < len(track_keys):
             next_t = ALL_TRACKS[curr_idx + 1]
             if next_t.missions:
-                if shuffle:
-                    chosen = random.choice(next_t.missions)
-                    return next_t.id, chosen.id
                 return next_t.id, next_t.missions[0].id
 
     return None

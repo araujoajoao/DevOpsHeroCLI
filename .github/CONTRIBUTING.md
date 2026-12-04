@@ -99,8 +99,8 @@ O `./dh` recria o `.venv` se estiver quebrado (ex.: copiado de outro SO) e, no D
 | Comando | Saída | Requisito |
 |---|---|---|
 | `make deb` | `dist/DevOpsHero.deb` | Python 3 |
-| `make dmg` | `dist/DevOpsHero.dmg` | macOS (Swift, `iconutil`, `hdiutil`) + Pillow |
-| `make icons` | `assets/DevOpsHero.icns` / `.ico` a partir de `assets/icon.svg` | macOS + Pillow |
+| `make dmg` | `dist/DevOpsHero.dmg` | macOS (`sips`, `iconutil`, `hdiutil`) + Pillow |
+| `make icons` | Todos os ícones (desktop `.icns`/`.ico`/`icon.svg`, iOS `AppIcon`, Expo/Android) a partir de `assets/icon-artwork.png` | macOS + Pillow |
 | `make install-linux` | Atalho no menu e `dh` no PATH | Linux |
 | `scripts\install_windows.ps1` | Atalhos na Área de Trabalho e Menu Iniciar | Windows |
 | `make docker` | Contêiner isolado (`docker/`) | Docker |

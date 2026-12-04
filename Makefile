@@ -13,7 +13,7 @@ help:
 	@echo "  make l             - Lista o catálogo das 80 missões (./dh l)"
 	@echo "  make v             - Executa validação de todas as missões (./dh v)"
 	@echo "  make d             - Diagnóstico de SO e compatibilidade (./dh d)"
-	@echo "  make icons         - Compila .icns e .ico a partir de assets/icon.svg via Swift"
+	@echo "  make icons         - Gera todos os ícones (desktop, iOS, Android) de assets/icon-artwork.png"
 	@echo "  make dmg (ou app)  - Gera instalador macOS (dist/DevOpsHero.dmg)"
 	@echo "  make deb           - Gera instalador Debian/Ubuntu (.deb) em dist/"
 	@echo "  make install-linux - Instala atalho oficial no menu e PATH no Linux"

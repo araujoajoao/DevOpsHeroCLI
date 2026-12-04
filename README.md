@@ -268,12 +268,12 @@ The official DevOpsHero logo (graduation cap, laptop and the DevOps ∞ loop) is
 
 Technology and platform logos used in this README live in [assets/icons/](assets/icons) as brand-colored SVGs (from [Simple Icons](https://simpleicons.org), CC0; AWS from [Devicon](https://devicon.dev), MIT; Windows drawn from its four-pane mark). Black marks are drawn in neutral gray so they stay visible in light and dark themes. Each logo is a trademark of its owner.
 
-Native desktop icons (macOS Dock/Launchpad and the Windows shortcut) are generated from the vector [assets/icon.svg](assets/icon.svg), following Apple's macOS Human Interface Guidelines:
+One universal icon: the desktop apps (macOS Dock/Launchpad, the `.dmg` installer, the Linux menu, the Windows shortcut) and the iOS and Android apps all show this README's DevOpsHero logo, rendered from a single master, [assets/icon-artwork.png](assets/icon-artwork.png). The desktop icon follows Apple's macOS Human Interface Guidelines:
 - **Geometry**: continuous superellipse (an 824×824 *squircle* centered on a 1024×1024 canvas).
 - **Pure alpha**: a fully transparent outer background (`alpha = 0`), so no unwanted plate appears in the Dock or Launchpad.
-- **Native Swift pipeline**: [`scripts/build_icons.sh`](scripts/build_icons.sh) builds the derived formats with `AppKit` (`NSGraphicsContext`):
-  - `assets/DevOpsHero.icns` (10 Retina sizes, 16px to 1024px)
-  - `assets/DevOpsHero.ico` (multi-size, for Windows)
+- **Pipeline**: `make icons` ([`scripts/build_icons.sh`](scripts/build_icons.sh)) runs [`scripts/render_app_icon.py`](scripts/render_app_icon.py), which writes [assets/app-icon.png](assets/app-icon.png) and [assets/icon.svg](assets/icon.svg) (Linux), the iOS `AppIcon-1024.png`, and the Expo `icon.png`, Android adaptive icon (foreground, background, monochrome), splash, emblem and favicon, then builds:
+  - `assets/DevOpsHero.icns` (10 Retina sizes, 16px to 1024px, via `sips` + `iconutil`)
+  - `assets/DevOpsHero.ico` (multi-size, for Windows, via Pillow)
 
 ---
 
@@ -544,12 +544,12 @@ O logo oficial do DevOpsHero (capelo, laptop e o laço ∞ do DevOps) é o [asse
 
 Os logos de tecnologias e plataformas usados neste README ficam em [assets/icons/](assets/icons), como SVGs nas cores oficiais das marcas (do [Simple Icons](https://simpleicons.org), CC0; AWS do [Devicon](https://devicon.dev), MIT; Windows desenhado a partir da marca de quatro painéis). Marcas pretas são desenhadas em cinza neutro para continuarem visíveis nos temas claro e escuro. Cada logo é marca registrada do respectivo dono.
 
-Os ícones nativos de desktop (Dock/Launchpad no macOS e atalho no Windows) são gerados a partir do vetor [assets/icon.svg](assets/icon.svg), seguindo as Human Interface Guidelines da Apple para macOS:
+Um ícone universal: os apps desktop (Dock/Launchpad no macOS, instalador `.dmg`, menu do Linux, atalho no Windows) e os apps iOS e Android mostram o logo DevOpsHero deste README, gerado a partir de uma única arte-mestre, [assets/icon-artwork.png](assets/icon-artwork.png). O ícone desktop segue as Human Interface Guidelines da Apple para macOS:
 - **Geometria**: superelipse contínua (*squircle* de 824×824 centralizado em canvas de 1024×1024).
 - **Alfa puro**: fundo externo 100% transparente (`alpha = 0`), sem placa ou moldura indesejada no Dock e no Launchpad.
-- **Pipeline nativo em Swift**: o [`scripts/build_icons.sh`](scripts/build_icons.sh) gera os formatos derivados com `AppKit` (`NSGraphicsContext`):
-  - `assets/DevOpsHero.icns` (10 resoluções Retina, de 16px a 1024px)
-  - `assets/DevOpsHero.ico` (múltiplas resoluções, para Windows)
+- **Pipeline**: o `make icons` ([`scripts/build_icons.sh`](scripts/build_icons.sh)) roda o [`scripts/render_app_icon.py`](scripts/render_app_icon.py), que grava o [assets/app-icon.png](assets/app-icon.png) e o [assets/icon.svg](assets/icon.svg) (Linux), o `AppIcon-1024.png` do iOS e, no Expo, o `icon.png`, o ícone adaptativo do Android (foreground, background, monocromático), splash, emblema e favicon; depois gera:
+  - `assets/DevOpsHero.icns` (10 resoluções Retina, de 16px a 1024px, via `sips` + `iconutil`)
+  - `assets/DevOpsHero.ico` (múltiplas resoluções, para Windows, via Pillow)
 
 ---
 

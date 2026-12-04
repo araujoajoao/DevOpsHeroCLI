@@ -1,7 +1,7 @@
 """Main Textual TUI Application for DevOpsHeroCLI"""
 from __future__ import annotations
 
-import random
+import functools
 import time
 from typing import Optional
 
@@ -17,10 +17,12 @@ from textual.widgets import (
     Button,
     Input,
     Label,
+    OptionList,
     ProgressBar,
     RichLog,
     Static,
 )
+from textual.widgets.option_list import Option
 
 from devopsherocli import __version__
 from devopsherocli.compat import (
@@ -30,7 +32,13 @@ from devopsherocli.compat import (
 )
 from devopsherocli.engine.executor import CommandExecutor, EnvironmentState
 from devopsherocli.models import Mission, Track, UserProgress
-from devopsherocli.tracks import ALL_TRACKS, TRACKS_MAP, get_mission, get_next_mission
+from devopsherocli.tracks import (
+    ALL_TRACKS,
+    TRACKS_MAP,
+    first_uncompleted_mission,
+    get_mission,
+    get_next_mission,
+)
 
 ensure_utf8_encoding()
 
@@ -106,76 +114,109 @@ def check_update_available() -> tuple[bool, str]:
 
 
 class TracksModal(ModalScreen):
-    """Modal dialog displaying all tracks for track-level selection."""
+    """Start screen: one keyboard-driven list of tracks ("Por onde começar").
+
+    Up/Down + Enter, or the track number, picks a track; Esc closes. The first
+    entry is always the track to continue, so a single Enter resumes practice.
+    Dismisses with ``(track_id, mission_id)`` or ``None``.
+    """
+
+    BINDINGS = [
+        Binding("escape", "close", "Fechar", show=False),
+    ] + [Binding(str(n), f"pick_number({n})", show=False) for n in range(1, min(len(ALL_TRACKS), 9) + 1)]
 
     def __init__(self, progress: UserProgress):
         super().__init__()
         self.progress = progress
 
     def _get_entry_mission(self, track: Track) -> Optional[Mission]:
-        uncompleted = [m for m in track.missions if m.id not in self.progress.completed_missions]
-        if uncompleted:
-            return random.choice(uncompleted)
-        return random.choice(track.missions) if track.missions else None
+        return first_uncompleted_mission(track, self.progress.completed_missions)
+
+    def _option_for(self, num: int, track: Track) -> Option:
+        done = sum(1 for m in track.missions if m.id in self.progress.completed_missions)
+        total = len(track.missions)
+        unlocked = self.progress.is_track_unlocked(track)
+        is_curr = track.id == self.progress.current_track_id
+        if not unlocked:
+            status = f"[#64748b]🔒 requer {track.required_xp} XP[/]"
+        elif total and done == total:
+            status = f"[bold #10b981]✓ concluída {done}/{total}[/]"
+        elif done:
+            status = f"[bold #9e85ff]▶ continuar {done}/{total}[/]"
+        elif is_curr:
+            status = f"[bold #9e85ff]▶ começar 0/{total}[/]"
+        else:
+            status = f"[#94a3b8]○ nova 0/{total}[/]"
+        name_style = "bold white" if unlocked else "#64748b"
+        entry = self._get_entry_mission(track)
+        next_line = (
+            f"\n     [#64748b]próxima missão:[/] [#cbd5e1]{escape(entry.title)}[/]"
+            if unlocked and entry
+            else f"\n     [#64748b]{escape(track.required_seniority)}[/]"
+        )
+        prompt = (
+            f" [bold #fbbf24]{num}[/]  {track.icon} [{name_style}]{escape(track.name)}[/]   {status}"
+            f"{next_line}"
+        )
+        return Option(prompt, id=track.id, disabled=not unlocked)
 
     def compose(self) -> ComposeResult:
         with Vertical(id="tracks-dialog"):
-            yield Label("🗺️ Trilhas de Aprendizado — Escolha uma Trilha", classes="track-modal-header")
-            yield Label("Selecione a trilha desejada para praticar suas missões sequencialmente.", classes="track-modal-sub")
-            with VerticalScroll(id="tracks-list"):
-                for track in ALL_TRACKS:
-                    is_unlocked = self.progress.is_track_unlocked(track)
-                    completed_count = sum(1 for m in track.missions if m.id in self.progress.completed_missions)
-                    total_count = len(track.missions)
-                    is_curr = track.id == self.progress.current_track_id
+            yield Label("▶ Por onde começar", classes="track-modal-header")
+            yield Static(
+                "Escolha uma trilha. Cada trilha é uma sequência de missões: você lê o objetivo "
+                "e digita o comando no terminal.",
+                classes="track-modal-sub",
+            )
+            yield OptionList(
+                *[self._option_for(i + 1, t) for i, t in enumerate(ALL_TRACKS)],
+                id="tracks-list",
+            )
+            yield Static(
+                "[bold #fbbf24]↑/↓[/] mover   [bold #fbbf24]Enter[/] começar   "
+                f"[bold #fbbf24]1-{min(len(ALL_TRACKS), 9)}[/] atalho   [bold #fbbf24]Esc[/] fechar   "
+                "[#64748b](reabra a qualquer momento com[/] [bold #fbbf24]Ctrl+T[/] [#64748b]ou o comando[/] [bold #fbbf24]trilhas[/][#64748b])[/]",
+                id="tracks-modal-help",
+            )
 
-                    if is_unlocked:
-                        if completed_count == total_count:
-                            status_tag = "✅ [100% CONCLUÍDA]"
-                            btn_class = "track-card-btn track-card-done"
-                            action_txt = "Revisar Trilha ➔"
-                        elif is_curr:
-                            status_tag = f"👉 [TRILHA ATIVA · {completed_count}/{total_count}]"
-                            btn_class = "track-card-btn track-card-curr"
-                            action_txt = "Continuar Prática ➔"
-                        elif completed_count > 0:
-                            status_tag = f"⚡ [EM ANDAMENTO · {completed_count}/{total_count}]"
-                            btn_class = "track-card-btn track-card-progress"
-                            action_txt = "Continuar Trilha ➔"
-                        else:
-                            status_tag = f"▶ [DISPONÍVEL · 0/{total_count}]"
-                            btn_class = "track-card-btn"
-                            action_txt = "Iniciar Trilha ➔"
+    def on_mount(self) -> None:
+        opts = self.query_one("#tracks-list", OptionList)
+        for idx, track in enumerate(ALL_TRACKS):
+            if track.id == self.progress.current_track_id and self.progress.is_track_unlocked(track):
+                opts.highlighted = idx
+                break
+        else:
+            opts.highlighted = 0
+        opts.focus()
 
-                        entry_m = self._get_entry_mission(track)
-                        entry_title = entry_m.title if entry_m else ""
-                        btn_label = (
-                            f"{status_tag}  {track.icon} {track.name.upper()}  •  {track.required_seniority}\n"
-                            f"   • {track.description}\n"
-                            f"   [{action_txt} · Próxima Missão: {entry_title}]"
-                        )
-                        btn = Button(btn_label, id=f"sel_track_{track.id}", classes=btn_class)
-                    else:
-                        btn_label = (
-                            f"🔒 [BLOQUEADO]  {track.icon} {track.name.upper()}  •  Requer {track.required_seniority} ({track.required_xp} XP)\n"
-                            f"   • {track.description}\n"
-                            f"   [Requer conclusão das missões anteriores para desbloquear]"
-                        )
-                        btn = Button(btn_label, id=f"locked_track_{track.id}", classes="track-card-btn track-card-locked", disabled=True)
-                    yield btn
-            yield Button("Fechar (Esc)", id="btn-close-modal")
+    def _choose(self, track_id: str) -> None:
+        track = TRACKS_MAP.get(track_id)
+        if not track:
+            return
+        if not self.progress.is_track_unlocked(track):
+            self.app.bell()
+            self.notify(
+                f"{track.name} requer {track.required_seniority} ({track.required_xp} XP). "
+                f"Você tem {self.progress.xp} XP.",
+                title="🔒 Trilha bloqueada",
+                severity="warning",
+            )
+            return
+        entry = self._get_entry_mission(track)
+        self.dismiss((track_id, entry.id if entry else ""))
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        btn_id = event.button.id or ""
-        if btn_id == "btn-close-modal":
-            self.dismiss(None)
-        elif btn_id.startswith("sel_track_"):
-            track_id = btn_id.replace("sel_track_", "")
-            track = TRACKS_MAP.get(track_id)
-            if track and self.progress.is_track_unlocked(track):
-                entry_m = self._get_entry_mission(track)
-                m_id = entry_m.id if entry_m else (track.missions[0].id if track.missions else "")
-                self.dismiss((track_id, m_id))
+    @on(OptionList.OptionSelected, "#tracks-list")
+    def on_track_selected(self, event: OptionList.OptionSelected) -> None:
+        event.stop()
+        if event.option.id:
+            self._choose(event.option.id)
+
+    def action_pick_number(self, number: int) -> None:
+        if 1 <= number <= len(ALL_TRACKS):
+            self._choose(ALL_TRACKS[number - 1].id)
+
+    def action_close(self) -> None:
+        self.dismiss(None)
 
 
 class AppUpdateModal(ModalScreen):
@@ -392,6 +433,7 @@ class DevOpsHeroApp(App):
     BINDINGS = [
         Binding("f1", "help", "Ajuda", show=True),
         Binding("f2", "tracks", "Console Home (F2)", show=True),
+        Binding("ctrl+t", "open_tracks", "Trilhas (Ctrl+T)", show=True),
         Binding("f3", "toggle_tip", "Dica (F3)", show=True),
         Binding("f4", "solution", "Gabarito (F4)", show=True),
         Binding("f5", "reset_lab", "Reset Lab (F5)", show=True),
@@ -416,6 +458,11 @@ class DevOpsHeroApp(App):
         self.current_view: str = "terminal_lab"
         self.cursor_mission_idx: int = 0
         self.cursor_sidebar_idx: int = 1
+        # Open the "Por onde começar" track picker on launch (tests turn it off).
+        self.show_start_picker: bool = True
+        self._awaiting_start: bool = False
+        self._ps_notice_pending: bool = is_powershell()
+        self._advance_timer = None
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="dh-root"):
@@ -618,10 +665,10 @@ class DevOpsHeroApp(App):
                                         yield Label("✕", classes="ide-tab-close")
                                     yield Static("", classes="term-bar-spacer")
                                     yield Label("⭐ +100 XP  │  ● ONLINE", id="lbl-term-status-badge", classes="term-status-badge")
-                                yield RichLog(id="term-output-log", highlight=True, markup=True, wrap=True)
+                                yield RichLog(id="term-output-log", highlight=True, markup=True, wrap=True, min_width=20)
                                 with Horizontal(id="term-input-container"):
                                     yield Label("➜  ~ ", id="term-prompt")
-                                    yield Input(placeholder="", id="term-input")
+                                    yield Input(placeholder="digite o comando e pressione Enter  ·  F3 dica  ·  F4 gabarito  ·  Ctrl+T trilhas", id="term-input")
 
                         # Bottom Area: Tri-Panel Tray (Processes, Metadata, Clipboard)
                         with Horizontal(id="lab-bottom-tray"):
@@ -635,8 +682,6 @@ class DevOpsHeroApp(App):
                             # Panel 2: Metadata
                             with MetadataPanel(id="panel-metadata", classes="tray-panel"):
                                 yield Static("", id="box-metadata-content", classes="metadata-content-box")
-                                yield Static("", id="box-objective", classes="objective-box")
-                                yield Static("", id="box-context", classes="context-box")
 
                             # Panel 3: Clipboard
                             with ClipboardPanel(id="panel-clipboard", classes="tray-panel"):
@@ -645,7 +690,8 @@ class DevOpsHeroApp(App):
                                     " [bold #fbbf24][F3][/]  💡 [bold white]Dica[/]        [dim #64748b]revela auxílio progressivo[/]\n"
                                     " [bold #fb7185][F4][/]  👁️ [bold white]Gabarito[/]    [dim #64748b]revela comando solução[/]\n"
                                     " [bold #94a3b8][F5][/]  🧹 [bold white]Reset Lab[/]   [dim #64748b]restaura o laboratório[/]\n"
-                                    " [bold #00f2fe][F2][/]  🗺️ [bold white]Trilhas[/]     [dim #64748b]alterna Console Home[/]\n"
+                                    " [bold #9e85ff][^T][/]  🗺️ [bold white]Trilhas[/]     [dim #64748b]escolher / trocar trilha[/]\n"
+                                    " [bold #00f2fe][F2][/]  ⊞  [bold white]Console[/]     [dim #64748b]alterna Console Home[/]\n"
                                     " [bold #38bdf8][Tab][/] ⇄  [bold white]Painéis[/]     [dim #64748b]alterna foco das janelas[/]",
                                     id="box-shortcuts-list",
                                     classes="shortcuts-box",
@@ -655,7 +701,7 @@ class DevOpsHeroApp(App):
 
                 # Footer
                 with Horizontal(id="footer-bar"):
-                    yield Label("[bold #fbbf24]Tab[/] Alternar Painéis  │  [bold #8b5cf6]Ctrl+P[/] Paleta  │  [bold #00f2fe]F2[/] Console Home  │  [bold #fbbf24]F3[/] Dica  │  [bold #fb7185]F4[/] Solução  │  [bold #94a3b8]F5[/] Reset  │  [bold #64748b]Ctrl+Q[/] Sair")
+                    yield Label("[bold #9e85ff]Ctrl+T[/] Trilhas  │  [bold #fbbf24]Tab[/] Painéis  │  [bold #00f2fe]F2[/] Console Home  │  [bold #fbbf24]F3[/] Dica  │  [bold #fb7185]F4[/] Solução  │  [bold #94a3b8]F5[/] Reset  │  [bold #64748b]Ctrl+Q[/] Sair")
 
     def on_mount(self) -> None:
         try:
@@ -678,10 +724,10 @@ class DevOpsHeroApp(App):
                 self.query_one("#lbl-term-status-badge", Label).update("PowerShell? · 80x24")
             except Exception:
                 pass
+        self._awaiting_start = self.show_start_picker
         self.load_active_mission()
         self.update_header_stats()
         self.update_prompt()
-        self.print_welcome_message()
         self.switch_view("terminal_lab")
         self.run_worker(self._async_check_update, thread=True)
 
@@ -689,6 +735,8 @@ class DevOpsHeroApp(App):
             self.query_one("#term-input", Input).focus()
         except Exception:
             pass
+        if self.show_start_picker:
+            self.action_open_tracks()
 
     def switch_view(self, view_name: str) -> None:
         self.current_view = view_name
@@ -722,16 +770,43 @@ class DevOpsHeroApp(App):
         self.update_sidebar_styles()
 
     def select_track_by_id(self, track_id: str) -> None:
+        self.start_track(track_id)
+
+    def start_track(self, track_id: str, mission_id: str = "") -> bool:
+        """Single entry point for switching track (picker, sidebar, header pills, cards).
+
+        Refuses locked tracks, resets the simulated lab when the mission changes and
+        cancels a pending auto-advance. Returns True when the track was started.
+        """
         track = TRACKS_MAP.get(track_id)
-        if track:
-            self.progress.current_track_id = track_id
-            uncompleted = [m for m in track.missions if m.id not in self.progress.completed_missions]
-            entry_m = uncompleted[0] if uncompleted else (track.missions[0] if track.missions else None)
-            if entry_m:
-                self.progress.current_mission_id = entry_m.id
-            self.progress.save()
+        if not track or not track.missions:
+            return False
+        if not self.progress.is_track_unlocked(track):
+            self.bell()
+            self.notify(
+                f"{track.name} requer {track.required_seniority} ({track.required_xp} XP). Você tem {self.progress.xp} XP.",
+                title="🔒 Trilha bloqueada",
+                severity="warning",
+            )
+            return False
+        if not mission_id:
+            entry = first_uncompleted_mission(track, self.progress.completed_missions)
+            mission_id = entry.id if entry else track.missions[0].id
+        unchanged = (
+            self.current_mission is not None
+            and self.current_mission.track_id == track_id
+            and self.current_mission.id == mission_id
+        )
+        self.progress.current_track_id = track_id
+        self.progress.current_mission_id = mission_id
+        self.progress.save()
+        if not unchanged:
+            self.state.reset_all()
             self.load_active_mission()
-            self.switch_view("terminal_lab")
+            self.last_command_success = True
+        self.switch_view("terminal_lab")
+        self.update_prompt()
+        return True
 
     def select_mission_by_id(self, mission_id: str) -> None:
         track = TRACKS_MAP.get(self.progress.current_track_id)
@@ -744,7 +819,7 @@ class DevOpsHeroApp(App):
                     if prev_m.id not in self.progress.completed_missions and target_m.id not in self.progress.completed_missions:
                         try:
                             log = self.query_one("#term-output-log", RichLog)
-                            log.write(f"[bold #fb7185]🔒 Missão '{target_m.title}' bloqueada! Conclua '{prev_m.title}' primeiro.[/]")
+                            log.write(f"[bold #fb7185]🔒 Missão '{escape(target_m.title)}' bloqueada! Conclua '{escape(prev_m.title)}' primeiro.[/]")
                         except Exception:
                             pass
                         return
@@ -793,6 +868,9 @@ class DevOpsHeroApp(App):
             self.call_from_thread(show_update_badge)
 
     def load_active_mission(self) -> None:
+        if self._advance_timer is not None:
+            self._advance_timer.stop()
+            self._advance_timer = None
         track_id = self.progress.current_track_id
         mission_id = self.progress.current_mission_id
         self.current_mission = get_mission(track_id, mission_id) or ALL_TRACKS[0].missions[0]
@@ -813,16 +891,35 @@ class DevOpsHeroApp(App):
         self.solution_used = False
         self.mission_start_time = time.time()
         self.render_mission_panel()
-        track_name = track.name if track else track_id
+        self.print_mission_briefing()
+
+    def print_mission_briefing(self) -> None:
+        """Clear the terminal and show the current mission (AGENTS.md §9: lines 1-4, prompt on 5).
+
+        Mission position, XP and the "what to do" hint live in the tab status badge and
+        the input placeholder, so the numbered block stays exactly as specified.
+        """
+        m = self.current_mission
+        if not m:
+            return
+        track = TRACKS_MAP.get(m.track_id)
+        track_name = track.name if track else m.track_id
         try:
             log = self.query_one("#term-output-log", RichLog)
-            log.write("")
-            log.write(f"[dim #8a94b8]1  // DevOpsHero Lab - {track_name} Interactive Runtime[/]")
-            log.write(f"[dim #8a94b8]2  // Objetivo: {self.current_mission.objective}[/]")
-            log.write(f"[dim #8a94b8]3  // Cenário: {self.current_mission.context}[/]")
-            log.write("[dim #8a94b8]4  [/]")
         except Exception:
-            pass
+            return
+        log.clear()
+        if self._ps_notice_pending and not self._awaiting_start:
+            self._ps_notice_pending = False
+            log.write(Panel(
+                get_powershell_humor_message(),
+                title="[bold #fbbf24]⚠️  PowerShell Easter Egg[/]",
+                border_style="#fbbf24",
+            ))
+        log.write(f"[#64748b]1[/]  [#8a94b8]// DevOpsHero Lab - {escape(track_name)} Interactive Runtime[/]")
+        log.write(f"[#64748b]2[/]  [#8a94b8]// Objetivo:[/] [bold white]{escape(m.objective)}[/]")
+        log.write(f"[#64748b]3[/]  [#8a94b8]// Cenário: {escape(m.context)}[/]")
+        log.write("[#64748b]4[/]")
 
     def render_mission_panel(self) -> None:
         if not self.current_mission:
@@ -837,8 +934,6 @@ class DevOpsHeroApp(App):
             self.query_one("#lbl-mission-title", Label).update(m.title)
             self.query_one("#lbl-diff-badge", Label).update(m.difficulty.upper())
             self.query_one("#lbl-xp-badge", Label).update(f"+{m.xp} XP")
-            self.query_one("#box-context", Static).update(f"[bold #64748b]Scenario:[/] {m.context}")
-            self.query_one("#box-objective", Static).update(f"[bold #10b981]🎯 Objetivo:[/] {m.objective}")
             self.query_one("#lbl-top-track-title", Label).update(f"devops/{m.track_id}")
         except Exception:
             pass
@@ -968,7 +1063,11 @@ class DevOpsHeroApp(App):
                 self.query_one("#lbl-term-status-badge", Label).update("PowerShell? · 80x24")
             else:
                 self.query_one("#lbl-term-tab-title", Label).update(f"{m.id}.sh")
-                self.query_one("#lbl-term-status-badge", Label).update(f"⭐ +{m.xp} XP  │  ● ONLINE")
+                pos = (track.missions.index(m) + 1) if track and m in track.missions else 1
+                total = len(track.missions) if track else 1
+                self.query_one("#lbl-term-status-badge", Label).update(
+                    f"{pos}/{total} │ ⭐ +{m.xp} XP │ ● ONLINE"
+                )
         except Exception:
             pass
 
@@ -982,7 +1081,7 @@ class DevOpsHeroApp(App):
         sol_box = self.query_one("#box-solution", Static)
         if self.show_solution:
             sol_box.display = True
-            sol_box.update(f"👁️ [bold #fb7185]GABARITO:[/] [bold #00f2fe]{m.solution}[/]")
+            sol_box.update(f"👁️ [bold #fb7185]GABARITO:[/] [bold #00f2fe]{escape(m.solution)}[/]")
         else:
             sol_box.display = False
 
@@ -1010,42 +1109,15 @@ class DevOpsHeroApp(App):
 
     def update_prompt(self) -> None:
         prompt_markup = self.get_devopshero_prompt(self.last_command_success)
-        self.query_one("#term-prompt", Label).update(prompt_markup)
+        self.query_one("#term-prompt", Label).update(f"[#64748b]5[/]  {prompt_markup}")
 
     def action_command_palette(self) -> None:
         """Activate quick command palette or search."""
         try:
             inp = self.query_one("#term-input", Input)
             inp.focus()
-            inp.placeholder = ""
         except Exception:
             pass
-
-    def print_welcome_message(self) -> None:
-        log = self.query_one("#term-output-log", RichLog)
-        cur_time = time.strftime("%a %b %d %H:%M:%S")
-        log.write(f"[dim #64748b]Last login: {cur_time} on ttys001 (DevOpsHero Cloud Console)[/]")
-
-        if is_powershell():
-            log.write(Panel(
-                get_powershell_humor_message(),
-                title="[bold #fbbf24]⚠️  PowerShell Easter Egg[/]",
-                border_style="#fbbf24",
-            ))
-
-        hero_banner_lines = [
-            r"    ____             ____             __  __                 ",
-            r"   / __ \___ _   __ / __ \____  _____/ / / /___  _________   ",
-            r"  / / / / _ \ | / // / / / __ \/ ___/ /_/ / _ \/ ___/ __ \  ",
-            r" / /_/ /  __/ |/ // /_/ / /_/ (__  ) __  /  __/ /  / /_/ /  ",
-            r"/_____/\___/|___(_)____/ .___/____/_/ /_/\___/_/   \____/   ",
-            r"                      /_/                                    ",
-        ]
-        for line in hero_banner_lines:
-            log.write(Text(line, style="bold #10b981"))
-        log.write(f"[bold #38bdf8]DevOpsHero Cloud Console[/] [dim #64748b]• v{__version__} (Interactive Terminal Lab)[/]")
-        log.write("[#64748b]• Runtime: [bold #38bdf8]DevOpsHero Core Engine[/]  │  Services: [bold #10b981]19 of 21 available[/]  │  Shell: [bold #38bdf8]zsh[/][/]")
-        log.write("[#64748b]• Atalhos: [bold #38bdf8]F2[/] Console Home, [bold #fbbf24]F3[/] dica, [bold #fb7185]F4[/] gabarito, [bold #10b981]F5[/] reset, [bold #38bdf8]Ctrl+Q[/] sair[/]\n")
 
     @on(Input.Submitted, "#term-input")
     def handle_terminal_input(self, event: Input.Submitted) -> None:
@@ -1076,7 +1148,7 @@ class DevOpsHeroApp(App):
                 "  [bold cyan]home[/] / [bold cyan]console[/] - Abre o Console Home Dashboard (F2)\n"
                 "  [bold cyan]dica[/]          - Revela a dica da missão atual (F3)\n"
                 "  [bold cyan]solucao[/]       - Revela o comando gabarito da missão (F4 - zera streak)\n"
-                "  [bold cyan]trilhas[/]       - Abre a seleção de trilhas e missões (F2)\n"
+                "  [bold cyan]trilhas[/]       - Escolhe ou troca de trilha (Ctrl+T)\n"
                 "  [bold cyan]reset[/]         - Restaura o ambiente da missão atual para o estado inicial\n"
                 "  [bold cyan]clear[/]         - Limpa a tela do terminal (Ctrl+L)\n"
                 "  [bold cyan]stats[/]         - Mostra seu perfil, XP e conquistas\n"
@@ -1096,7 +1168,7 @@ class DevOpsHeroApp(App):
             return
         elif lower_cmd in ["trilhas", "tracks"]:
             self.last_command_success = True
-            self.action_tracks()
+            self.action_open_tracks()
             self.update_prompt()
             return
         elif lower_cmd == "reset":
@@ -1164,16 +1236,18 @@ class DevOpsHeroApp(App):
                 log.write("[bold #10b981]╰─────────────────────────────────────────────────────────────────╯[/]")
                 log.write("[dim]Avançando para a próxima missão...[/]\n")
 
-                self.set_timer(2.2, self.advance_to_next_mission)
+                self._advance_timer = self.set_timer(
+                    2.2, functools.partial(self.advance_to_next_mission, just_completed=True)
+                )
 
-    def advance_to_next_mission(self) -> None:
+    def advance_to_next_mission(self, just_completed: bool = False) -> None:
+        self._advance_timer = None
         if not self.current_mission:
             return
         next_step = get_next_mission(
             self.current_mission.track_id,
             self.current_mission.id,
             completed_missions=self.progress.completed_missions,
-            shuffle=True,
         )
         if next_step:
             t_id, m_id = next_step
@@ -1186,14 +1260,17 @@ class DevOpsHeroApp(App):
                     log.write(f"[dim]Você possui {self.progress.xp} XP. Complete outras missões para elevar seu nível![/]\n")
                     return
 
+            prev = self.current_mission
             self.progress.current_track_id = t_id
             self.progress.current_mission_id = m_id
             self.progress.save()
             self.load_active_mission()
-
-            log = self.query_one("#term-output-log", RichLog)
-            log.write(f"[bold #ffd60a]👉 Nova Missão:[/] [bold #38bdf8]{self.current_mission.title}[/]")
-            log.write("[dim]Confira os objetivos e detalhes no painel à esquerda.[/dim]\n")
+            if just_completed:
+                self.notify(
+                    f"{prev.title} · {self.progress.xp} XP no total",
+                    title="✓ Missão concluída",
+                    markup=False,
+                )
         else:
             log = self.query_one("#term-output-log", RichLog)
             log.write("[bold gold1]🏆 PARABÉNS! VOCÊ COMPLETOU TODAS AS MISSÕES DO DEVOPSHEROCLI![/]")
@@ -1294,6 +1371,27 @@ class DevOpsHeroApp(App):
             self.switch_view("terminal_lab")
         else:
             self.switch_view("console_home")
+
+    def action_open_tracks(self) -> None:
+        """Open the "Por onde começar" track picker."""
+        if isinstance(self.screen, TracksModal):
+            return
+        self.push_screen(TracksModal(self.progress), self._on_track_picked)
+
+    def _on_track_picked(self, result) -> None:
+        first_start = self._awaiting_start
+        self._awaiting_start = False
+        started = False
+        if result:
+            track_id, mission_id = result
+            started = self.start_track(track_id, mission_id)
+        if first_start and self._ps_notice_pending:
+            self.print_mission_briefing()
+        if self.current_view == "terminal_lab" or started:
+            try:
+                self.query_one("#term-input", Input).focus()
+            except Exception:
+                pass
 
     def action_toggle_tip(self) -> None:
         self.show_tip = not self.show_tip
@@ -1434,7 +1532,7 @@ class DevOpsHeroApp(App):
                 event.stop()
                 return
             elif c_id == "lbl-top-update":
-                self.action_show_update()
+                self.action_check_update()
                 event.stop()
                 return
             curr = getattr(curr, "parent", None)
